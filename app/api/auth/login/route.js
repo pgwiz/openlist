@@ -11,6 +11,7 @@ export async function POST(req) {
   if (!user || !(await bcrypt.compare(String(password), user.passwordHash))) {
     return jsonError("Wrong email or password.", 401);
   }
+  if (user.disabled) return jsonError("This account has been disabled. Contact the main admin.", 403);
   const role = roleForEmail(user.email, user.role);
   if (role !== user.role) {
     await db.collection("users").updateOne({ _id: user._id }, { $set: { role } });

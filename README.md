@@ -32,15 +32,31 @@ Everything in the brief, plus a few stretch goals that earned their place:
   All / Open / Done filter, search, clear completed, completion meter,
   keyboard-friendly controls with screen-reader labels, responsive layout
   (the sidebar becomes a drawer on phones).
-- **Main admin claim** — the account that signs in with the
+- **Notifications tab** — due/overdue items, account changes and
+  announcements live in their own tab with an unread badge, filters,
+  mark-read and clear-read. Nothing notification-shaped sits on top of
+  the workspace.
+- **Super Admin tab** — the account that signs in with the
   `MAIN_ADMIN_EMAIL` address (set in the environment) is automatically
-  the main admin and sees an overview strip (users, lists, items).
-  Nobody else can claim it; it is checked on the server on every session.
+  the main (super) admin. Nobody else can claim it; it is checked on
+  the server on every session. The Super Admin tab shows stats and
+  every user, and only the main admin can run operations: send an
+  announcement to the Notifications tab, make/remove admins,
+  disable/enable accounts, delete a user with their data, and clean up
+  load-test accounts. Every operation is audit-logged. Other admins
+  see the same tab read-only.
 
 The look follows the *Editorial Clarity* design philosophy: Newsreader
 serif for greetings and titles, Inter for data, quiet white/lavender
 surfaces, deep indigo for actions, and the signature cobalt frame with
-its sky-blue offset shadow.
+its sky-blue offset shadow (popups only — pages have no outer frame).
+
+Illustrations are by [Icons8](https://icons8.com) — free 100px PNGs
+(3D Fluency bell/admin/users/shield and Dusk checklist/tasklist, chosen
+to match the indigo/lavender palette), served from the Icons8 CDN with
+the attribution link in the app and landing footers, as the free
+licence requires. The original files are not redistributed in this
+repo. Custom UI icons live in `public/icons/`.
 
 ## Stack and hosting
 

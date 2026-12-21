@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { getDb } from "../../../../lib/db";
-import { createSession, publicUser, roleForEmail, jsonError } from "../../../../lib/auth";
+import { createSession, publicUser, roleForEmail, jsonError, MAIN_ADMIN_EMAIL } from "../../../../lib/auth";
+import { notify } from "../../../../lib/notifications";
 
 export async function POST(req) {
   const { name = "", email = "", password = "" } = await req.json().catch(() => ({}));
@@ -27,6 +28,11 @@ export async function POST(req) {
     { userId: insertedId, listId, text: "Add your first task above", done: false, dueDate: null, createdAt: new Date() },
     { userId: insertedId, listId, text: "Tick this one off to see it move down", done: false, dueDate: null, createdAt: new Date() },
   ]);
+  await notify(db, insertedId, { type: "welcome", icon: "checklist", dedupeKey: "welcome-v1",
+    title: "Welcome to Openlist", body: "Your first list is ready. Notifications will live in their own tab." });
+  const mainAdmin = await db.collection("users").findOne({ email: MAIN_ADMIN_EMAIL });
+  if (mainAdmin && String(mainAdmin._id) !== String(insertedId))
+    await notify(db, mainAdmin._id, { type: "signup", icon: "users", title: "New user joined", body: cleanEmail });
   await createSession(user);
   return Response.json({ user: publicUser(user) }, { status: 201 });
 }

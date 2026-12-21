@@ -17,6 +17,28 @@ function BrandMark({ size = 24 }) {
   return <Icon name="logo" size={size} />;
 }
 
+// Illustrations by Icons8 (free 100px PNGs, attribution in the footer —
+// see README). Served from the Icons8 CDN, never redistributed in this repo.
+const ILLUSTRATIONS = {
+  bell: "https://img.icons8.com/3d-fluency/100/bell.png",
+  admin: "https://img.icons8.com/3d-fluency/100/administrator-male--v5.png",
+  users: "https://img.icons8.com/3d-fluency/100/user-group-woman-woman--v9.png",
+  shield: "https://img.icons8.com/3d-fluency/100/shield.png",
+  checklist: "https://img.icons8.com/dusk/100/checklist.png",
+  tasklist: "https://img.icons8.com/dusk/100/tasklist.png",
+};
+function Illustration({ name, size = 84, className = "" }) {
+  return <img className={`illustration ${className}`} src={ILLUSTRATIONS[name] || ILLUSTRATIONS.bell}
+    width={size} height={size} alt="" aria-hidden="true" loading="lazy" />;
+}
+function Icons8Credit() {
+  return (
+    <p className="icons8-credit">
+      Illustrations by <a href="https://icons8.com" target="_blank" rel="noreferrer">Icons8</a>
+    </p>
+  );
+}
+
 export default function Home() {
   const [user, setUser] = useState(undefined); // undefined = loading
   const [lists, setLists] = useState([]);
@@ -25,7 +47,8 @@ export default function Home() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState("");
-  const [admin, setAdmin] = useState(null);
+  const [view, setView] = useState("workspace"); // workspace | notifications | admin
+  const [unread, setUnread] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(null); // item being edited
@@ -61,9 +84,10 @@ export default function Home() {
 
   useEffect(() => { if (user && activeId) loadItems(activeId).catch((e) => say(e.message)); }, [user, activeId, loadItems]);
 
-  useEffect(() => {
-    if (user?.role === "admin") api("/api/admin").then(setAdmin).catch(() => {});
-  }, [user]);
+  const loadUnread = useCallback(() => {
+    api("/api/notifications").then((d) => setUnread(d.unread)).catch(() => {});
+  }, []);
+  useEffect(() => { if (user) loadUnread(); }, [user, loadUnread]);
 
   const refresh = async () => { await loadLists(activeId); await loadItems(activeId); };
 
@@ -106,13 +130,24 @@ export default function Home() {
           <span className="brand-lockup"><BrandMark /><span className="brand-wordmark">Openlist</span></span>
         </div>
         <nav className="header-nav" aria-label="Primary">
-          <button className="nav-link active">Workspace</button>
+          <button className={`nav-link ${view === "workspace" ? "active" : ""}`} onClick={() => setView("workspace")}>
+            <Icon name="list-check" size={17} /> Workspace
+          </button>
+          <button className={`nav-link ${view === "notifications" ? "active" : ""}`} onClick={() => setView("notifications")}>
+            <Illustration name="bell" size={20} /> Notifications
+            {unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread}</span>}
+          </button>
+          {user.role === "admin" && (
+            <button className={`nav-link ${view === "admin" ? "active" : ""}`} onClick={() => setView("admin")}>
+              <Illustration name="admin" size={20} /> {user.isMainAdmin ? "Super Admin" : "Admin"}
+            </button>
+          )}
         </nav>
         <div className="user-menu-wrap">
           <button className="user-pill" onClick={() => setMenuOpen(!menuOpen)} aria-haspopup="true" aria-expanded={menuOpen}>
             <span className="user-avatar"><BrandMark size={16} /></span>
             <span className="user-meta">
-              <span className="user-name">{user.name} {user.role === "admin" && <span className="role-tag">Admin</span>}</span>
+              <span className="user-name">{user.name} {user.role === "admin" && <span className="role-tag">{user.isMainAdmin ? "Super Admin" : "Admin"}</span>}</span>
               <span className="user-email">{user.email}</span>
             </span>
             <Icon name="chevron-down" size={15} />
@@ -128,13 +163,12 @@ export default function Home() {
         </div>
       </header>
 
-      {user.role === "admin" && admin && (
-        <div className="admin-strip" role="status">
-          <strong>Admin overview</strong> — {admin.stats.users} users · {admin.stats.lists} lists · {admin.stats.items} items ({admin.stats.openItems} open)
-          {admin.recentUsers?.length > 0 && <> · newest: {admin.recentUsers.slice(0, 3).map((u) => u.email).join(", ")}</>}
-        </div>
-      )}
 
+      {view === "notifications" ? (
+        <NotificationsView onUnread={setUnread} say={say} />
+      ) : view === "admin" && user.role === "admin" ? (
+        <SuperAdminView user={user} say={say} />
+      ) : (
       <div className={`workspace-grid ${editing || renaming ? "drawer-open" : ""}`}>
         <aside className={`sidebar ${sidebarOpen ? "mobile-open" : ""}`}>
           <div className="sidebar-heading">My Lists</div>
@@ -242,6 +276,8 @@ export default function Home() {
         )}
       </div>
 
+      )}
+      <footer className="app-footer"><Icons8Credit /></footer>
       {confirmDelete && activeList && (
         <CustomPopup icon="trash" tone="danger" title={`Delete “${activeList.name}”?`} label="Delete list"
           onClose={() => setConfirmDelete(false)}
@@ -284,6 +320,235 @@ function CustomPopup({ icon = "spark", tone = "info", title, label, children, ac
         {actions && <div className="modal-actions">{actions}</div>}
       </section>
     </div>
+  );
+}
+
+
+function NotificationsView({ onUnread, say }) {
+  const [rows, setRows] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const load = useCallback(async () => {
+    const d = await api("/api/notifications");
+    setRows(d.notifications); onUnread(d.unread);
+  }, [onUnread]);
+  useEffect(() => { load().catch((e) => { setRows([]); say(e.message); }); }, [load, say]);
+  const visible = (rows || []).filter((n) => filter === "all" || !n.read);
+  const act = async (fn, msg) => { try { await fn(); await load(); if (msg) say(msg); } catch (e) { say(e.message); } };
+  return (
+    <section className="tab-view">
+      <div className="tab-hero">
+        <Illustration name="bell" size={84} />
+        <div>
+          <p className="editorial-greeting">Your own quiet corner</p>
+          <h1 className="list-title-hero">Notifications</h1>
+          <p className="tab-sub">Due items, account changes and announcements — kept here, off your workspace.</p>
+        </div>
+      </div>
+      <div className="utility-toolbar">
+        <div className="toolbar-left">
+          <span className="item-count-text">{rows ? `${rows.filter((n) => !n.read).length} unread` : "Loading…"}</span>
+          <div className="filter-pills" role="group" aria-label="Filter notifications">
+            {["all", "unread"].map((f) => (
+              <button key={f} className={`filter-pill ${filter === f ? "active" : ""}`} onClick={() => setFilter(f)}>
+                {f[0].toUpperCase() + f.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="toolbar-right">
+          <button className="clear-done-btn" onClick={() => act(() => api("/api/notifications", { method: "PATCH", body: JSON.stringify({ all: true }) }), "All marked read")}>Mark all read</button>
+          <button className="clear-done-btn" onClick={() => act(() => api("/api/notifications?id=read", { method: "DELETE" }), "Read notifications cleared")}>Clear read</button>
+        </div>
+      </div>
+      {rows === null ? <p className="tab-sub">Loading notifications…</p>
+        : visible.length === 0 ? (
+          <div className="empty-state">
+            <Illustration name="checklist" size={92} className="empty-illustration" />
+            <div className="empty-title">All quiet</div>
+            <p className="empty-copy">Nothing {filter === "unread" ? "unread" : "here yet"}. Due items and announcements will land in this tab.</p>
+          </div>
+        ) : (
+          <div className="notice-list">
+            {visible.map((n) => (
+              <article key={n.id} className={`notice-card ${n.read ? "read" : "unread"}`}>
+                <span className="notice-icon"><Illustration name={n.icon} size={44} /></span>
+                <div className="notice-body">
+                  <div className="notice-top"><strong>{n.title}</strong>
+                    <time>{new Date(n.createdAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
+                  </div>
+                  {n.body && <p>{n.body}</p>}
+                  <span className="notice-kind">{n.type}</span>
+                </div>
+                <div className="notice-actions">
+                  {!n.read && <button className="clear-done-btn" onClick={() => act(() => api("/api/notifications", { method: "PATCH", body: JSON.stringify({ id: n.id }) }))}>Mark read</button>}
+                  <button className="icon-btn danger" aria-label="Delete notification"
+                    onClick={() => act(() => api(`/api/notifications?id=${n.id}`, { method: "DELETE" }))}>
+                    <Icon name="trash" size={16} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+    </section>
+  );
+}
+
+function SuperAdminView({ user, say }) {
+  const [data, setData] = useState(null);
+  const [q, setQ] = useState("");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [audience, setAudience] = useState("all");
+  const [confirm, setConfirm] = useState(null); // {kind, user?}
+  const load = useCallback(async (query = "") => {
+    setData(await api(`/api/admin${query ? `?q=${encodeURIComponent(query)}` : ""}`));
+  }, []);
+  useEffect(() => { load().catch((e) => say(e.message)); }, [load, say]);
+  const act = async (fn, msg) => {
+    try { const r = await fn(); await load(q); say(typeof msg === "function" ? msg(r) : msg); }
+    catch (e) { say(e.message); }
+  };
+  if (!data) return <section className="tab-view"><p className="tab-sub">Loading super admin…</p></section>;
+  const st = data.stats;
+  const cards = [
+    ["users", "Users", st.users], ["checklist", "Lists", st.lists],
+    ["tasklist", "Items", `${st.items} (${st.openItems} open)`],
+    ["shield", "Admins / disabled", `${st.admins} / ${st.disabled}`],
+    ["bell", "Notifications sent", st.notifications],
+  ];
+  return (
+    <section className="tab-view">
+      <div className="tab-hero">
+        <Illustration name="admin" size={84} />
+        <div>
+          <p className="editorial-greeting">Operations, in their own place</p>
+          <h1 className="list-title-hero">{user.isMainAdmin ? "Super Admin" : "Admin"}</h1>
+          <p className="tab-sub">{data.canOperate
+            ? "You are the main admin — every operation below is live and audit-logged."
+            : "Read-only overview. Only the main admin can run operations."}</p>
+        </div>
+      </div>
+
+      <div className="stat-grid">
+        {cards.map(([icon, label, value]) => (
+          <div className="stat-card" key={label}>
+            <Illustration name={icon} size={52} />
+            <strong>{value}</strong><span>{label}</span>
+          </div>
+        ))}
+      </div>
+
+      {data.canOperate && (
+        <div className="ops-grid">
+          <form className="ops-card" onSubmit={(e) => {
+            e.preventDefault();
+            act(() => api("/api/admin", { method: "POST", body: JSON.stringify({ action: "broadcast", title, body, audience }) }),
+              (r) => `Announcement sent to ${r.sent} user(s)`);
+            setTitle(""); setBody("");
+          }}>
+            <h2><Illustration name="bell" size={30} /> Send announcement</h2>
+            <label className="field-label" htmlFor="bcTitle">Title</label>
+            <input id="bcTitle" className="field-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="A short headline" maxLength={120} required />
+            <label className="field-label" htmlFor="bcBody">Message</label>
+            <textarea id="bcBody" className="drawer-textarea ops-textarea" value={body} onChange={(e) => setBody(e.target.value)} placeholder="What should everyone know?" maxLength={500} />
+            <label className="field-label" htmlFor="bcAudience">Audience</label>
+            <select id="bcAudience" className="field-input" value={audience} onChange={(e) => setAudience(e.target.value)}>
+              <option value="all">All users</option>
+              <option value="admins">Admins only</option>
+            </select>
+            <button type="submit" className="btn-primary">Send to Notifications tab</button>
+          </form>
+
+          <div className="ops-card">
+            <h2><Illustration name="shield" size={30} /> Housekeeping</h2>
+            <p className="tab-sub">Load-test accounts currently in the database: <strong>{st.loadtestUsers}</strong> (in this view).
+              Cleaning removes those accounts with their lists, items and notifications. Real users are never touched.</p>
+            <button className="btn-secondary ops-danger-btn" onClick={() => setConfirm({ kind: "cleanup" })}>
+              <Icon name="trash" size={16} /> Clean up load-test accounts
+            </button>
+            <p className="tab-sub">Every operation here is written to the audit log below.</p>
+          </div>
+        </div>
+      )}
+
+      <div className="utility-toolbar">
+        <span className="item-count-text">Users ({data.users.length})</span>
+        <form className="toolbar-right" onSubmit={(e) => { e.preventDefault(); load(q).catch((err) => say(err.message)); }}>
+          <span className="search-wrap">
+            <Icon name="search" size={16} />
+            <input className="search-input" placeholder="Search name or email" value={q}
+              onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
+          </span>
+          <button type="submit" className="clear-done-btn">Search</button>
+        </form>
+      </div>
+
+      <div className="user-ops-list">
+        {data.users.map((u) => (
+          <article key={u.id} className={`user-ops-card ${u.disabled ? "disabled" : ""}`}>
+            <Illustration name={u.isMainAdmin ? "admin" : "users"} size={46} />
+            <div className="user-ops-body">
+              <strong>{u.name} {u.isMainAdmin && <span className="role-tag">Super Admin</span>}
+                {u.role === "admin" && !u.isMainAdmin && <span className="role-tag">Admin</span>}
+                {u.disabled && <span className="role-tag role-tag-off">Disabled</span>}
+                {u.isLoadtest && <span className="role-tag role-tag-test">Load test</span>}</strong>
+              <span>{u.email}</span>
+              <span>{u.lists} lists · {u.items} items · joined {new Date(u.createdAt).toLocaleDateString()}</span>
+            </div>
+            {data.canOperate && !u.isMainAdmin && (
+              <div className="user-ops-actions">
+                <button className="clear-done-btn" onClick={() => act(
+                  () => api(`/api/admin/users/${u.id}`, { method: "PATCH", body: JSON.stringify({ role: u.role === "admin" ? "user" : "admin" }) }),
+                  u.role === "admin" ? "Admin removed" : "Admin granted")}>
+                  {u.role === "admin" ? "Remove admin" : "Make admin"}
+                </button>
+                <button className="clear-done-btn" onClick={() => act(
+                  () => api(`/api/admin/users/${u.id}`, { method: "PATCH", body: JSON.stringify({ disabled: !u.disabled }) }),
+                  u.disabled ? "Account enabled" : "Account disabled")}>
+                  {u.disabled ? "Enable" : "Disable"}
+                </button>
+                <button className="clear-done-btn ops-danger-btn" onClick={() => setConfirm({ kind: "delete-user", user: u })}>Delete</button>
+              </div>
+            )}
+          </article>
+        ))}
+        {data.users.length === 0 && <p className="tab-sub">No users match that search.</p>}
+      </div>
+
+      <h2 className="ops-heading">Audit log</h2>
+      {data.audit.length === 0 ? <p className="tab-sub">No operations yet.</p> : (
+        <div className="audit-list">
+          {data.audit.map((a) => (
+            <div className="audit-row" key={a.id}>
+              <strong>{a.action}</strong><span>{a.detail}</span>
+              <time>{a.actorEmail} · {new Date(a.createdAt).toLocaleString()}</time>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {confirm && (
+        <CustomPopup icon="trash" tone="danger" label="Confirm operation"
+          title={confirm.kind === "cleanup" ? "Clean up load-test accounts?" : `Delete ${confirm.user.email}?`}
+          onClose={() => setConfirm(null)}
+          actions={<>
+            <button className="btn-secondary" onClick={() => setConfirm(null)}>Cancel</button>
+            <button className="btn-danger" onClick={async () => {
+              const c = confirm; setConfirm(null);
+              if (c.kind === "cleanup")
+                await act(() => api("/api/admin", { method: "POST", body: JSON.stringify({ action: "cleanup-loadtest" }) }),
+                  (r) => `${r.deleted} load-test account(s) removed`);
+              else
+                await act(() => api(`/api/admin/users/${c.user.id}`, { method: "DELETE" }), "User deleted");
+            }}><Icon name="trash" size={16} /> Yes, do it</button>
+          </>}>
+          {confirm.kind === "cleanup"
+            ? "This permanently removes every loadtest-…@openlist.test account with its lists and items."
+            : "This permanently deletes the account with all its lists, items and notifications. This cannot be undone."}
+        </CustomPopup>
+      )}
+    </section>
   );
 }
 
@@ -373,7 +638,7 @@ function LandingPage({ onAuth }) {
       </section>
 
       <section className="landing-privacy" id="privacy">
-        <span className="feature-icon"><Icon name="shield-lock" size={32} /></span>
+        <span className="feature-icon illustration-tile"><Illustration name="shield" size={64} /></span>
         <div>
           <h2>Private means private.</h2>
           <p>Passwords are hashed, traffic is HTTPS, and every list and item is checked against your account on the server — editing a URL cannot open someone else’s list.</p>
@@ -384,6 +649,7 @@ function LandingPage({ onAuth }) {
       <footer className="landing-footer">
         <span className="brand-lockup"><BrandMark size={22} /><span className="brand-wordmark">Openlist</span></span>
         <p>Your lists, kept calm — on every device.</p>
+        <Icons8Credit />
         <button className="landing-footer-link" onClick={() => onAuth("login")}>Log in</button>
       </footer>
     </main>
@@ -583,13 +849,5 @@ function RenameList({ list, onClose, onSave }) {
 }
 
 function EmptyArt() {
-  return (
-    <svg width="144" height="106" viewBox="0 0 160 118" fill="none" aria-hidden="true">
-      <path d="M36 74L72 54L108 74L72 94L36 74Z" fill="#F8F7FC" stroke="#9A9DB0" strokeWidth="1.2"/>
-      <path d="M48 56L84 36L120 56L84 76L48 56Z" fill="#FFFFFF" stroke="#8C8FA3" strokeWidth="1.2"/>
-      <circle cx="118" cy="70" r="16" fill="#FFFFFF" stroke="#7E8196" strokeWidth="1.2"/>
-      <path d="M112 70L116.5 74.5L125 66" stroke="#3B1E7A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M32 30L34 25L36 30L41 32L36 34L34 39L32 34L27 32L32 30Z" fill="#3B1E7A"/>
-    </svg>
-  );
+  return <Illustration name="checklist" size={92} className="empty-illustration" />;
 }

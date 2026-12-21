@@ -63,7 +63,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 24px 40px;
+      padding: 0;
     }
 
     button, input, textarea, select {
@@ -141,21 +141,16 @@
       color: #FFFFFF;
     }
 
-    /* =========================================
-       SIGNATURE OPENPOLICY SHOWCASE FRAME
-       ========================================= */
+    /* The workspace sits directly on the page; the login card keeps the
+       signature cobalt frame, so there is no duplicate outer frame. */
     .app-frame {
       width: 100%;
       max-width: 1220px;
       background: var(--bg-surface);
-      border: 1.5px solid var(--brand-cobalt);
-      border-radius: var(--radius-frame);
-      box-shadow: var(--shadow-frame);
       overflow: hidden;
-      min-height: 740px;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .app-frame.mobile-preview {
@@ -1426,8 +1421,9 @@
       .app-header { padding: 0 14px; }
     }
   
-.app-frame{margin:18px auto 40px}
-@media(max-width:920px){.app-frame{margin:10px;border-radius:12px}}
+.app-frame{margin:0 auto}
+@media(max-width:920px){.app-frame{margin:0}}
+@media(max-width:560px){.auth-shell{padding:20px 16px}.auth-card{padding:30px 22px 26px}}
 .admin-strip{padding:14px 24px;border-bottom:1px solid var(--border-hairline);background:var(--bg-panel-tint);font-size:13px;color:var(--ink-secondary)}
 .admin-strip strong{color:var(--brand-indigo)}
 .role-tag{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--bg-lavender-strong);color:var(--brand-indigo);padding:2px 7px;border-radius:999px}

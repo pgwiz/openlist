@@ -69,6 +69,13 @@ repo. Custom UI icons live in `public/icons/`.
   memory-capped) on a VPS, reachable over the internet so the app can
   use it from anywhere. Users, lists and items are plain collections;
   passwords are bcrypt-hashed, never stored in plain text.
+- **SQLite fallback** — if `MONGODB_URI` is not set, the app uses a local
+  SQLite file instead (`data/openlist.sqlite`, or `SQLITE_PATH`), through
+  the same collection API, and seeds a demo user (below). Handy for a
+  fresh clone or a small self-hosted box; on serverless hosts the
+  filesystem is ephemeral, so production should set `MONGODB_URI`.
+  `/api/health` reports which backend is live (`"backend": "sqlite"` or
+  `"mongodb"`).
 - **Vercel** — hosting, linked to this repository, so every push to
   `main` deploys. Custom domain: `openlist.pgwiz.cloud` (DNS on
   Cloudflare).
@@ -77,23 +84,42 @@ repo. Custom UI icons live in `public/icons/`.
 
 ## Run it locally
 
-You need Node 20+ and a MongoDB you can reach (local `mongod`, Atlas, or
-any hosted instance).
+You need Node 22+ (for the built-in SQLite fallback). MongoDB is optional
+locally.
+
+Zero-setup, on the SQLite fallback:
 
 ```bash
 git clone https://github.com/pgwiz/openlist.git
 cd openlist
 npm install
-cp .env.example .env.local   # then edit the values
 npm run dev                  # http://localhost:3000
 ```
 
-`.env.local` needs:
+With no `MONGODB_URI` set, the app creates `data/openlist.sqlite` and
+seeds a demo user you can sign in with straight away:
+
+- Email: `demo@openlist.local`
+- Password: `openlist-demo`
+
+(Seeded with a "Demo list" — two open items, one done. It is only created
+on the SQLite fallback, never on MongoDB, and only if it does not already
+exist, so changing its password sticks.)
+
+To use MongoDB instead (local `mongod`, Atlas, or any hosted instance):
+
+```bash
+cp .env.example .env.local   # then edit the values
+npm run dev
+```
+
+`.env.local` variables:
 
 | Variable | What it is |
 | --- | --- |
-| `MONGODB_URI` | Connection string, e.g. `mongodb://127.0.0.1:27017/openlist` |
+| `MONGODB_URI` | Connection string, e.g. `mongodb://127.0.0.1:27017/openlist`. Leave unset for the SQLite fallback |
 | `MONGODB_DB` | Database name (default `openlist`) |
+| `SQLITE_PATH` | SQLite file path (default `data/openlist.sqlite`) |
 | `AUTH_SECRET` | Long random string used to sign session cookies |
 | `MAIN_ADMIN_EMAIL` | Email that claims main admin on sign-in |
 

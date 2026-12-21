@@ -3,6 +3,7 @@ import "./globals.css";
 export const metadata = {
   title: "Openlist — your lists, kept calm",
   description: "A simple to-do list app with private accounts. Your lists follow you to any device.",
+  icons: { icon: "/icons/logo.svg", shortcut: "/icons/logo.svg", apple: "/icons/logo.svg" },
 };
 
 export default function RootLayout({ children }) {

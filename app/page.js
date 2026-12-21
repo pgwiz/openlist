@@ -9,13 +9,12 @@ const api = async (path, options = {}) => {
   return data;
 };
 
+function Icon({ name, size = 20, className = "" }) {
+  return <img className={`custom-icon ${className}`} src={`/icons/${name}.svg`} width={size} height={size} alt="" aria-hidden="true" />;
+}
+
 function BrandMark({ size = 24 }) {
-  const dots = [[16,5.5,2.3],[23.4,8.6,1.9],[26.5,16,2.2],[23.4,23.4,1.8],[16,26.5,2.3],[8.6,23.4,1.9],[5.5,16,2.1],[8.6,8.6,1.8]];
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      {dots.map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill="#3B1E7A" />)}
-    </svg>
-  );
+  return <Icon name="logo" size={size} />;
 }
 
 export default function Home() {
@@ -32,6 +31,8 @@ export default function Home() {
   const [editing, setEditing] = useState(null); // item being edited
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [guestView, setGuestView] = useState("landing");
+  const [authMode, setAuthMode] = useState("login");
 
   const activeList = lists.find((l) => l.id === activeId) || null;
   const say = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
@@ -79,7 +80,13 @@ export default function Home() {
     );
   }
 
-  if (!user) return <AuthScreen onSignedIn={async (u) => { setUser(u); await loadLists(); }} />;
+  if (!user && guestView === "landing") {
+    return <LandingPage onAuth={(mode) => { setAuthMode(mode); setGuestView("auth"); }} />;
+  }
+  if (!user) {
+    return <AuthScreen initialMode={authMode} onBack={() => setGuestView("landing")}
+      onSignedIn={async (u) => { setUser(u); await loadLists(); }} />;
+  }
 
   const openItems = items.filter((i) => !i.done);
   const doneItems = items.filter((i) => i.done);
@@ -94,7 +101,7 @@ export default function Home() {
       <header className="app-header">
         <div className="header-left">
           <button className="icon-btn mobile-menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle lists menu">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <Icon name="menu" size={20} />
           </button>
           <span className="brand-lockup"><BrandMark /><span className="brand-wordmark">Openlist</span></span>
         </div>
@@ -108,12 +115,12 @@ export default function Home() {
               <span className="user-name">{user.name} {user.role === "admin" && <span className="role-tag">Admin</span>}</span>
               <span className="user-email">{user.email}</span>
             </span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8E92A4" strokeWidth="2"><polyline points="6 9 12 15 18 9"/></svg>
+            <Icon name="chevron-down" size={15} />
           </button>
           {menuOpen && (
             <div className="user-dropdown">
               <div className="dropdown-info"><strong>{user.name}</strong><span>{user.email}{user.isMainAdmin ? " · main admin" : ""}</span></div>
-              <button className="dropdown-item danger" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); setUser(null); setLists([]); setItems([]); }}>
+              <button className="dropdown-item danger" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); setUser(null); setLists([]); setItems([]); setGuestView("landing"); }}>
                 Log out
               </button>
             </div>
@@ -178,7 +185,7 @@ export default function Home() {
                 </div>
                 <div className="toolbar-right">
                   <span className="search-wrap">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                    <Icon name="search" size={16} />
                     <input className="search-input" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search items" />
                   </span>
                   {doneItems.length > 0 && (
@@ -256,8 +263,111 @@ export default function Home() {
   );
 }
 
-function AuthScreen({ onSignedIn }) {
-  const [mode, setMode] = useState("login");
+function LandingPage({ onAuth }) {
+  const features = [
+    ["list-check", "Lists that stay clear", "Create a list for work, home or the week ahead. Open counts sit beside every list, so nothing hides."],
+    ["calendar-due", "Due dates, gently flagged", "Add a date when it matters. Overdue items are marked plainly, without turning your day red."],
+    ["shield-lock", "Private by account", "Your lists are stored on the server and scoped to you. Another account cannot read or change them."],
+    ["sync-devices", "Same lists, every device", "Sign in on your phone or computer and pick up exactly where you left off."],
+    ["search", "Find it in seconds", "Search inside a list and switch between All, Open and Done without losing your place."],
+    ["progress", "See the day move", "A quiet completion meter rewards each tick, then done items sink out of the way."],
+  ];
+  return (
+    <main className="landing">
+      <header className="landing-header">
+        <a className="brand-lockup" href="#top" aria-label="Openlist home"><BrandMark size={27} /><span className="brand-wordmark">Openlist</span></a>
+        <nav className="landing-nav" aria-label="Landing">
+          <a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a>
+        </nav>
+        <div className="landing-actions">
+          <button className="btn-secondary" onClick={() => onAuth("login")}>Log in</button>
+          <button className="btn-primary" onClick={() => onAuth("signup")}>Create account <Icon name="arrow-white" size={16} /></button>
+        </div>
+      </header>
+
+      <section className="landing-hero" id="top">
+        <div className="landing-copy">
+          <p className="landing-eyebrow"><Icon name="spark" size={17} /> A calmer to-do list</p>
+          <h1>Your lists, <span>kept calm.</span></h1>
+          <p className="landing-lede">Openlist is a simple, private place for the things you need to remember — clear on your phone, clear on your computer, and ready the moment you sign in.</p>
+          <div className="landing-cta">
+            <button className="btn-primary landing-cta-main" onClick={() => onAuth("signup")}>Start your first list <Icon name="arrow-white" size={18} /></button>
+            <button className="btn-secondary landing-cta-main" onClick={() => onAuth("login")}>I already have an account</button>
+          </div>
+          <ul className="landing-points">
+            <li><Icon name="check-dark" size={16} /> No instructions needed</li>
+            <li><Icon name="private-eye" size={18} /> Only you see your lists</li>
+            <li><Icon name="sync-devices" size={18} /> Saved on the server</li>
+          </ul>
+        </div>
+
+        <div className="landing-preview" aria-label="Preview of an Openlist workspace">
+          <div className="preview-top"><span><BrandMark size={20} /> Openlist</span><span className="preview-pill">Preview</span></div>
+          <div className="preview-body">
+            <aside className="preview-lists">
+              <strong>My Lists</strong>
+              <span className="active"><Icon name="list-check" size={17} /> Launch readiness <b>3</b></span>
+              <span><Icon name="calendar-due" size={17} /> This week <b>5</b></span>
+              <span><Icon name="spark" size={17} /> Ideas <b>2</b></span>
+            </aside>
+            <div className="preview-stream">
+              <p className="preview-greeting">Hi, there</p>
+              <h2>Focus on <span>“Launch readiness”</span></h2>
+              <div className="preview-progress"><span>List completion</span><i><em /></i><b>40%</b></div>
+              <div className="preview-add"><Icon name="plus" size={18} /> Add an item and press Enter…</div>
+              <div className="preview-task"><i /> Confirm the venue for Saturday <span>Due Fri</span></div>
+              <div className="preview-task"><i /> Send the final checklist</div>
+              <div className="preview-task done"><i><Icon name="check" size={11} /></i> Book the photographer</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section" id="features">
+        <p className="landing-eyebrow">Everything the brief asks for</p>
+        <h2>Small on purpose. <span>Complete where it counts.</span></h2>
+        <div className="feature-grid">
+          {features.map(([icon, title, copy]) => (
+            <article className="feature-card" key={title}>
+              <span className="feature-icon"><Icon name={icon} size={28} /></span>
+              <h3>{title}</h3><p>{copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-section landing-how" id="how">
+        <div>
+          <p className="landing-eyebrow">How it works</p>
+          <h2>From empty page to <span>first tick.</span></h2>
+        </div>
+        <ol className="how-steps">
+          <li><b>1</b><div><h3>Create your account</h3><p>Email and password. Your session stays signed in until you log out.</p></div></li>
+          <li><b>2</b><div><h3>Name a list</h3><p>Shopping, work, the week ahead — rename or delete it whenever plans change.</p></div></li>
+          <li><b>3</b><div><h3>Add, tick, breathe</h3><p>Add items, edit them, mark them done, and watch the open count fall.</p></div></li>
+        </ol>
+      </section>
+
+      <section className="landing-privacy" id="privacy">
+        <span className="feature-icon"><Icon name="shield-lock" size={32} /></span>
+        <div>
+          <h2>Private means private.</h2>
+          <p>Passwords are hashed, traffic is HTTPS, and every list and item is checked against your account on the server — editing a URL cannot open someone else’s list.</p>
+        </div>
+        <button className="btn-primary landing-cta-main" onClick={() => onAuth("signup")}>Create my account</button>
+      </section>
+
+      <footer className="landing-footer">
+        <span className="brand-lockup"><BrandMark size={22} /><span className="brand-wordmark">Openlist</span></span>
+        <p>Your lists, kept calm — on every device.</p>
+        <button className="landing-footer-link" onClick={() => onAuth("login")}>Log in</button>
+      </footer>
+    </main>
+  );
+}
+
+function AuthScreen({ onSignedIn, initialMode = "login", onBack }) {
+  const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -283,6 +393,7 @@ function AuthScreen({ onSignedIn }) {
   return (
     <main className="app-frame"><section className="auth-shell">
       <div className="auth-card">
+        {onBack && <button type="button" className="auth-back" onClick={onBack}>← Back to Openlist</button>}
         <div className="auth-icon-tile"><BrandMark size={26} /></div>
         <h1 className="auth-title">Welcome to Openlist</h1>
         <p className="auth-subtitle">{mode === "login" ? "Sign in to access your private lists across every device." : "Create an account — your lists stay private and follow you anywhere."}</p>
@@ -363,7 +474,7 @@ function QuickAdd({ listId, onAdded, onError }) {
         <input className="quick-add-input" value={text} onChange={(e) => setText(e.target.value)}
           placeholder="Add an item and press Enter…" aria-label="New item" maxLength={500} />
         <button type="submit" className="send-arrow-btn" aria-label="Add item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg>
+          <Icon name="arrow-right" size={20} />
         </button>
       </div>
       <div className="quick-add-footer">
@@ -384,7 +495,7 @@ function TaskRow({ item, selected, onToggle, onEdit, onDelete }) {
     <div className={`task-row ${item.done ? "done" : ""} ${selected ? "selected" : ""}`}>
       <button className={`task-checkbox ${item.done ? "checked" : ""}`} onClick={onToggle}
         aria-label={item.done ? `Mark “${item.text}” as not done` : `Mark “${item.text}” as done`} aria-pressed={item.done}>
-        {item.done && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="4 12.5 9.5 18 20 6"/></svg>}
+        {item.done && <Icon name="check" size={13} className="check-icon" />}
       </button>
       <div className="task-body">
         {item.dueDate && (
@@ -396,10 +507,10 @@ function TaskRow({ item, selected, onToggle, onEdit, onDelete }) {
       </div>
       <div className="task-actions">
         <button className="icon-btn" onClick={onEdit} aria-label={`Edit “${item.text}”`}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <Icon name="edit-pencil" size={16} />
         </button>
         <button className="icon-btn danger" onClick={onDelete} aria-label={`Delete “${item.text}”`}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <Icon name="trash" size={16} />
         </button>
       </div>
     </div>

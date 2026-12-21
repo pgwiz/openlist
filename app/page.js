@@ -23,7 +23,7 @@ const ILLUSTRATIONS = {
   bell: "https://img.icons8.com/3d-fluency/100/bell.png",
   admin: "https://img.icons8.com/3d-fluency/100/administrator-male--v5.png",
   users: "https://img.icons8.com/3d-fluency/100/user-group-woman-woman--v9.png",
-  shield: "https://img.icons8.com/3d-fluency/100/shield.png",
+  shield: "/icons/shield.svg", // flat custom shield, used across the app
   checklist: "https://img.icons8.com/dusk/100/checklist.png",
   tasklist: "https://img.icons8.com/dusk/100/tasklist.png",
 };

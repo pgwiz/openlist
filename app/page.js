@@ -590,6 +590,7 @@ function LandingPage({ onAuth }) {
           </ul>
         </div>
 
+        <div className="preview-stage">
         <div className="landing-preview" aria-label="Preview of an Openlist workspace">
           <div className="preview-top"><span><BrandMark size={20} /> Openlist</span><span className="preview-pill">Preview</span></div>
           <div className="preview-body">
@@ -609,6 +610,10 @@ function LandingPage({ onAuth }) {
               <div className="preview-task done"><i><Icon name="check" size={11} /></i> Book the photographer</div>
             </div>
           </div>
+        </div>
+        {/* Hero breakout: the illustration intentionally overlaps the
+            preview's corner and the hero's bottom edge. */}
+        <img className="hero-breakout" src="/illustrations/hero-breakout.svg" alt="" aria-hidden="true" />
         </div>
       </section>
 

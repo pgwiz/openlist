@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 252" role="img" aria-label="A cat asleep on a stack of finished lists, beside a plant">
+  <!-- Openlist hero-breakout illustration: hand-drawn for the landing page.
+       Palette: indigo #3B1E7A, cobalt #2219E6, lavender #F3F0FA/#DCD3F9,
+       sky #C2E0FF, signal cyan #7EF2E8. Meant to overlap the edge of the
+       element behind it (hero breakout), never to sit inside a box. -->
+
+  <!-- soft ground -->
+  <ellipse cx="182" cy="226" rx="142" ry="17" fill="#F3F0FA"/>
+
+  <!-- stack of list cards -->
+  <g transform="rotate(-7 190 120)">
+    <rect x="104" y="58" width="188" height="132" rx="16" fill="#DCD3F9"/>
+  </g>
+  <g transform="rotate(5 196 118)">
+    <rect x="112" y="50" width="188" height="132" rx="16" fill="#C2E0FF"/>
+  </g>
+  <rect x="122" y="42" width="188" height="136" rx="16" fill="#FFFFFF" stroke="#2219E6" stroke-width="3"/>
+
+  <!-- checklist rows on the top card -->
+  <g stroke-linecap="round">
+    <rect x="144" y="66" width="17" height="17" rx="5" fill="#3B1E7A"/>
+    <path d="M148.5 74.5l3.4 3.4 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+    <line x1="172" y1="74.5" x2="252" y2="74.5" stroke="#DCD3F9" stroke-width="7"/>
+    <rect x="144" y="97" width="17" height="17" rx="5" fill="#3B1E7A"/>
+    <path d="M148.5 105.5l3.4 3.4 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+    <line x1="172" y1="105.5" x2="232" y2="105.5" stroke="#DCD3F9" stroke-width="7"/>
+    <rect x="144" y="128" width="17" height="17" rx="5" fill="#FFFFFF" stroke="#C2C5D6" stroke-width="2"/>
+    <line x1="172" y1="136.5" x2="262" y2="136.5" stroke="#E8E9F0" stroke-width="7"/>
+  </g>
+
+  <!-- plant, leaves breaking past the cards -->
+  <g>
+    <path d="M58 158C34 128 30 92 44 58c26 18 34 52 26 94z" fill="#7D9FEA"/>
+    <path d="M66 156c-6-42 6-78 34-104 12 34 2 74-22 104z" fill="#C2E0FF"/>
+    <path d="M52 160c-24-16-34-42-32-72 26 8 42 32 44 64z" fill="#DCD3F9"/>
+    <path d="M62 158c2-34 18-60 44-76 2 32-12 60-36 78z" fill="#7EF2E8" opacity="0.75"/>
+    <path d="M58 154v-78M68 152c4-30 16-56 34-76M50 154c-12-22-20-44-24-64" fill="none" stroke="#3B1E7A" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <path d="M34 158h62l-7 52a8 8 0 0 1-8 7H49a8 8 0 0 1-8-7z" fill="#3B1E7A"/>
+    <rect x="30" y="150" width="70" height="13" rx="6.5" fill="#2219E6"/>
+  </g>
+
+  <!-- sleeping cat curled over the bottom edge of the cards -->
+  <g>
+    <path d="M238 208c26 2 44-8 48-26" fill="none" stroke="#3B1E7A" stroke-width="11" stroke-linecap="round"/>
+    <path d="M238 208c26 2 44-8 48-26" fill="none" stroke="#E9E3FA" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="182" cy="196" rx="82" ry="36" fill="#E9E3FA" stroke="#3B1E7A" stroke-width="3"/>
+    <path d="M196 168c8 10 8 22 0 34M222 174c6 9 6 20 0 30" fill="none" stroke="#3B1E7A" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    <circle cx="112" cy="182" r="33" fill="#E9E3FA" stroke="#3B1E7A" stroke-width="3"/>
+    <path d="M88 162l-6-24 24 12z" fill="#E9E3FA" stroke="#3B1E7A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M126 154l10-22 12 22z" fill="#E9E3FA" stroke="#3B1E7A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M90 158l-2-12 11 6zM130 152l5-11 6 11z" fill="#C2E0FF"/>
+    <path d="M94 184c4 4 10 4 14 0M120 184c4 4 10 4 14 0" fill="none" stroke="#3B1E7A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M111 194h6l-3 4z" fill="#2219E6"/>
+    <path d="M114 198c0 4-4 6-8 5M114 198c0 4 4 6 8 5" fill="none" stroke="#3B1E7A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M84 192H64M86 200l-18 5M144 192h20M142 200l18 5" stroke="#8E92A4" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="150" cy="224" rx="20" ry="8" fill="#E9E3FA" stroke="#3B1E7A" stroke-width="3"/>
+    <path d="M144 220v7M154 220v7" stroke="#3B1E7A" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- sparkles -->
+  <path d="M316 44l3.2 8.8L328 56l-8.8 3.2L316 68l-3.2-8.8L304 56l8.8-3.2z" fill="#3B1E7A"/>
+  <path d="M36 34l2.4 6.6L45 43l-6.6 2.4L36 52l-2.4-6.6L27 43l6.6-2.4z" fill="#2219E6"/>
+  <circle cx="300" cy="104" r="4" fill="#7EF2E8"/>
+  <circle cx="24" cy="112" r="3.4" fill="#C2E0FF"/>
+  <circle cx="322" cy="150" r="3" fill="#DCD3F9"/>
+</svg>

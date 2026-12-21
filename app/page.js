@@ -121,7 +121,7 @@ export default function Home() {
             <div className="user-dropdown">
               <div className="dropdown-info"><strong>{user.name}</strong><span>{user.email}{user.isMainAdmin ? " · main admin" : ""}</span></div>
               <button className="dropdown-item danger" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); setUser(null); setLists([]); setItems([]); setGuestView("landing"); }}>
-                Log out
+                <Icon name="logout" size={17} /> Log out
               </button>
             </div>
           )}
@@ -243,23 +243,47 @@ export default function Home() {
       </div>
 
       {confirmDelete && activeList && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Delete list">
-          <div className="modal-card">
-            <div className="modal-title">Delete “{activeList.name}”?</div>
-            <p className="modal-body">This permanently deletes the list and all {items.length} item{items.length === 1 ? "" : "s"} in it. This cannot be undone.</p>
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setConfirmDelete(false)}>Keep list</button>
-              <button className="btn-danger" onClick={async () => {
-                await api(`/api/lists/${activeList.id}`, { method: "DELETE" });
-                setConfirmDelete(false); setEditing(null);
-                await loadLists(); say("List deleted");
-              }}>Delete list</button>
-            </div>
-          </div>
+        <CustomPopup icon="trash" tone="danger" title={`Delete “${activeList.name}”?`} label="Delete list"
+          onClose={() => setConfirmDelete(false)}
+          actions={<>
+            <button className="btn-secondary" onClick={() => setConfirmDelete(false)}>Keep list</button>
+            <button className="btn-danger" onClick={async () => {
+              await api(`/api/lists/${activeList.id}`, { method: "DELETE" });
+              setConfirmDelete(false); setEditing(null);
+              await loadLists(); say("List deleted");
+            }}><Icon name="trash" size={16} /> Delete list</button>
+          </>}>
+          This permanently deletes the list and all {items.length} item{items.length === 1 ? "" : "s"} in it. This cannot be undone.
+        </CustomPopup>
+      )}
+      {toast && (
+        <div className="toast custom-toast" role="status">
+          <span className="toast-icon"><Icon name="spark" size={19} /></span>
+          <span>{toast}</span>
         </div>
       )}
-      {toast && <div className="toast" role="status">{toast}</div>}
     </main>
+  );
+}
+
+function CustomPopup({ icon = "spark", tone = "info", title, label, children, actions, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={`modal-card custom-popup popup-${tone}`} role="dialog" aria-modal="true" aria-label={label || title}>
+        <button type="button" className="popup-close" onClick={onClose} aria-label="Close popup" autoFocus>
+          <Icon name="close" size={18} />
+        </button>
+        <div className="popup-icon-tile"><Icon name={icon} size={30} /></div>
+        <div className="modal-title">{title}</div>
+        <div className="modal-body">{children}</div>
+        {actions && <div className="modal-actions">{actions}</div>}
+      </section>
+    </div>
   );
 }
 
@@ -401,7 +425,7 @@ function AuthScreen({ onSignedIn, initialMode = "login", onBack }) {
           <button type="button" className={`auth-tab ${mode === "login" ? "active" : ""}`} onClick={() => { setMode("login"); setError(""); }}>Log in</button>
           <button type="button" className={`auth-tab ${mode === "signup" ? "active" : ""}`} onClick={() => { setMode("signup"); setError(""); }}>Create account</button>
         </div>
-        {error && <div className="inline-alert" role="alert"><span>{error}</span></div>}
+        {error && <div className="inline-alert" role="alert"><Icon name="warning" size={19} /><span>{error}</span></div>}
         <form className="auth-form" onSubmit={submit} noValidate>
           {mode === "signup" && (
             <div className="field-group">
@@ -523,7 +547,7 @@ function EditItem({ item, onClose, onSave }) {
   useEffect(() => { setText(item.text); setDueDate(item.dueDate || ""); }, [item]);
   return (
     <>
-      <div className="drawer-top"><button className="icon-btn" onClick={onClose} aria-label="Close editor">✕</button></div>
+      <div className="drawer-top"><button className="icon-btn" onClick={onClose} aria-label="Close editor"><Icon name="close" size={18} /></button></div>
       <div className="drawer-header"><div className="drawer-title">Edit task</div></div>
       <form className="drawer-form" onSubmit={(e) => { e.preventDefault(); if (text.trim()) onSave({ text, dueDate: dueDate || null }); }}>
         <label className="field-label" htmlFor="editText">Task</label>
@@ -544,7 +568,7 @@ function RenameList({ list, onClose, onSave }) {
   if (!list) return null;
   return (
     <>
-      <div className="drawer-top"><button className="icon-btn" onClick={onClose} aria-label="Close rename">✕</button></div>
+      <div className="drawer-top"><button className="icon-btn" onClick={onClose} aria-label="Close rename"><Icon name="close" size={18} /></button></div>
       <div className="drawer-header"><div className="drawer-title">Rename list</div></div>
       <form className="drawer-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave(name); }}>
         <label className="field-label" htmlFor="renameInput">List name</label>

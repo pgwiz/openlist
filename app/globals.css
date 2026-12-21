@@ -141,12 +141,15 @@
       color: #FFFFFF;
     }
 
-    /* The workspace sits directly on the page; the login card keeps the
-       signature cobalt frame, so there is no duplicate outer frame. */
+    /* Pages sit directly on the canvas. The signature cobalt frame and
+       offset shadow belong only to popups, never to a page shell. */
     .app-frame {
       width: 100%;
       max-width: 1220px;
       background: var(--bg-surface);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
       overflow: hidden;
       min-height: 100vh;
       display: flex;
@@ -279,9 +282,9 @@
       width: 100%;
       max-width: 430px;
       background: var(--bg-surface);
-      border: 1.5px solid var(--brand-cobalt);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-frame);
-      box-shadow: var(--shadow-frame);
+      box-shadow: var(--shadow-popover);
       padding: 36px 34px 32px;
       text-align: center;
     }
@@ -575,9 +578,9 @@
       top: calc(100% + 8px);
       width: 220px;
       background: #FFFFFF;
-      border: 1px solid var(--border-hairline);
+      border: 1.5px solid var(--brand-cobalt);
       border-radius: 10px;
-      box-shadow: var(--shadow-popover);
+      box-shadow: -5px 5px 0 var(--shadow-sky);
       padding: 6px;
       z-index: 50;
     }
@@ -1509,3 +1512,17 @@
  .feature-grid{grid-template-columns:1fr}
  .landing-points{gap:10px}
 }
+
+
+/* Custom popups: the only place the signature frame is used. */
+.custom-popup{position:relative;text-align:left}
+.popup-icon-tile{width:54px;height:54px;border-radius:13px;background:var(--bg-lavender-soft);border:1px solid #E9E3FA;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+.popup-danger .popup-icon-tile{background:var(--danger-bg);border-color:var(--danger-border)}
+.popup-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:1px solid var(--border-hairline);border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.popup-close:hover{background:var(--bg-panel-tint);border-color:#CBC5E3}
+.popup-close:focus-visible{outline:3px solid rgba(34,25,230,.22);outline-offset:2px}
+.custom-popup .modal-title{padding-right:42px}
+.custom-popup .modal-actions .btn-danger{display:inline-flex;align-items:center;gap:7px}
+.custom-toast{display:flex;align-items:center;gap:10px;border:1.5px solid var(--brand-cobalt);box-shadow:-6px 6px 0 var(--shadow-sky);max-width:min(420px,calc(100vw - 32px))}
+.toast-icon{width:34px;height:34px;flex:0 0 auto;border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:560px){.modal-backdrop{padding:16px 12px 16px 20px}.custom-popup{padding:24px 20px 20px}.toast{right:16px;bottom:16px}}

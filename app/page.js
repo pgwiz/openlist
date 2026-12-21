@@ -804,7 +804,7 @@ function LandingPage({ onAuth }) {
   const features = [
     ["list-check", "Lists that stay clear", "Create a list for work, home or the week ahead. Open counts sit beside every list, so nothing hides."],
     ["calendar-due", "Due dates, gently flagged", "Add a date when it matters. Overdue items are marked plainly, without turning your day red."],
-    ["shield-lock", "Private by account", "Your lists are stored on the server and scoped to you. Another account cannot read or change them."],
+    ["private-eye", "Private by account", "Your lists are stored on the server and scoped to you. Another account cannot read or change them."],
     ["sync-devices", "Same lists, every device", "Sign in on your phone or computer and pick up exactly where you left off."],
     ["search", "Find it in seconds", "Search inside a list and switch between All, Open and Done without losing your place."],
     ["progress", "See the day move", "A quiet completion meter rewards each tick, then done items sink out of the way."],
@@ -890,13 +890,33 @@ function LandingPage({ onAuth }) {
         </ol>
       </section>
 
+      {/* Privacy as a picture, not an icon: a glass bloom over roses,
+          with frosted-glass cards floating over the picture. */}
       <section className="landing-privacy" id="privacy">
-        <span className="feature-icon illustration-tile"><Illustration name="shield" size={64} /></span>
-        <div>
-          <h2>Private means private.</h2>
-          <p>Passwords are hashed, traffic is HTTPS, and every list and item is checked against your account on the server — editing a URL cannot open someone else’s list.</p>
+        <img className="privacy-picture" src="/illustrations/privacy-bloom.svg" alt="" aria-hidden="true" />
+        <div className="privacy-copy">
+          <p className="landing-eyebrow"><Icon name="private-eye" size={18} /> Privacy</p>
+          <h2>Private means<br />private.</h2>
+          <p>Your lists live under glass — visible to you, sealed from everyone else.</p>
+          <button className="btn-primary landing-cta-main" onClick={() => onAuth("signup")}>Create my account</button>
         </div>
-        <button className="btn-primary landing-cta-main" onClick={() => onAuth("signup")}>Create my account</button>
+        <div className="privacy-glass-row">
+          <article className="privacy-glass">
+            <span className="privacy-glass-label">Yours only</span>
+            <Icon name="private-eye" size={26} />
+            <p>Every list is scoped to your account. Another account cannot read or change it.</p>
+          </article>
+          <article className="privacy-glass">
+            <span className="privacy-glass-label">Sealed sign-in</span>
+            <Icon name="profile" size={26} />
+            <p>Passwords are hashed and traffic is HTTPS. Sessions can be signed out per device.</p>
+          </article>
+          <article className="privacy-glass">
+            <span className="privacy-glass-label">Checked on the server</span>
+            <Icon name="check-dark" size={26} />
+            <p>Editing a URL cannot open someone else’s list — the server checks ownership every time.</p>
+          </article>
+        </div>
       </section>
 
       <footer className="landing-footer">

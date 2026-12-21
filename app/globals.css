@@ -1493,9 +1493,19 @@
 .how-steps li{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--border-hairline)}
 .how-steps li:first-child{padding-top:4px}.how-steps li:last-child{border-bottom:0}
 .how-steps b{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--brand-indigo);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
-.landing-privacy{margin:0 48px 64px;padding:34px;border:1px solid #D7D4EC;border-radius:16px;background:var(--bg-lavender-soft);display:flex;align-items:center;gap:24px}
-.landing-privacy .feature-icon{margin:0;background:#fff;flex:0 0 auto}
-.landing-privacy div{flex:1}.landing-privacy h2{font-size:34px;margin-bottom:8px}
+/* Privacy: cool picture with frosted-glass cards floating over it —
+   no shield icon. Glass = translucent white + backdrop blur, so the
+   bloom stays visible, softened, through every card. */
+.landing-privacy{position:relative;margin:0 48px 64px;border-radius:20px;overflow:hidden;isolation:isolate;min-height:600px;display:flex;flex-direction:column;justify-content:space-between;padding:44px 44px 34px;background:#EFEAF8}
+.privacy-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;z-index:-2}
+.landing-privacy::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.28) 42%,rgba(255,255,255,0) 68%),linear-gradient(0deg,rgba(243,240,250,.55),rgba(243,240,250,0) 46%)}
+.privacy-copy{max-width:520px}
+.landing-privacy h2{font-size:clamp(48px,6vw,76px);line-height:.98;margin-bottom:16px}
+.privacy-copy p:not(.landing-eyebrow){font-size:16px;line-height:1.6;color:var(--ink-secondary);max-width:420px;margin-bottom:24px}
+.privacy-glass-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
+.privacy-glass{background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.65);border-radius:16px;padding:20px 20px 18px;box-shadow:0 16px 38px rgba(59,30,122,.12);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.privacy-glass-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brand-indigo);background:rgba(255,255,255,.72);padding:4px 10px;border-radius:999px}
+.privacy-glass p{font-size:13.5px;line-height:1.6;color:var(--ink-secondary)}
 .landing-footer{padding:26px 48px;border-top:1px solid var(--border-hairline);display:flex;align-items:center;justify-content:space-between;gap:18px;color:var(--ink-muted);font-size:13px}
 .landing-footer-link{border:0;background:transparent;color:var(--brand-indigo);font-weight:600;cursor:pointer;font-size:13px}
 @media(max-width:920px){
@@ -1504,7 +1514,10 @@
  .hero-breakout{left:-16px;bottom:-38px;width:196px}
  .landing-section{padding:46px 22px}.feature-grid{grid-template-columns:1fr 1fr}
  .landing-how{grid-template-columns:1fr;gap:22px}
- .landing-privacy{margin:0 22px 46px;flex-direction:column;align-items:flex-start}
+ .landing-privacy{margin:0 22px 46px;padding:34px 24px 24px;min-height:0}
+ .privacy-picture{object-position:66% 50%}
+ .landing-privacy::after{background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.42) 34%,rgba(255,255,255,.08) 58%),linear-gradient(0deg,rgba(243,240,250,.5),rgba(243,240,250,0) 40%)}
+ .privacy-glass-row{grid-template-columns:1fr;margin-top:40px}
  .landing-footer{padding:24px 22px;flex-wrap:wrap}
 }
 @media(max-width:560px){

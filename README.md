@@ -1,0 +1,99 @@
+# Openlist
+
+A small, calm to-do list app with real user accounts. Sign up, make lists,
+tick things off — your lists are stored on the server, so they are waiting
+for you on any device you sign in on.
+
+**Live app:** https://openlist.pgwiz.cloud
+
+**Test account** (seeded with a "Launch Readiness" list, some items done,
+some open):
+
+- Email: `tester@openlist.pgwiz.cloud`
+- Password: `OpenlistDemo2026!`
+
+## What was built
+
+Everything in the brief, plus a few stretch goals that earned their place:
+
+- **Auth** — sign up, log in, log out. Sessions persist across refreshes
+  (30-day httpOnly cookie). Signed-out visitors only ever see the login
+  screen; there is no list data in the page until you sign in.
+- **Clear errors** — empty fields, wrong password and duplicate accounts
+  all say what happened, inline, where you are looking.
+- **Lists** — create, rename, delete (with a confirmation step). The
+  sidebar shows a live open-item count per list.
+- **Items** — add from the quick-capture box, edit in the side drawer,
+  tick done (struck through, sinks to the bottom), tick back open, delete.
+- **Isolation** — every API query is scoped to the signed-in user. Knowing
+  another user's list id gets you a 404, not their data. This is checked
+  by the 100-user test script.
+- **Stretch goals included** — due dates with overdue highlighting,
+  All / Open / Done filter, search, clear completed, completion meter,
+  keyboard-friendly controls with screen-reader labels, responsive layout
+  (the sidebar becomes a drawer on phones).
+- **Main admin claim** — the account that signs in with the
+  `MAIN_ADMIN_EMAIL` address (set in the environment) is automatically
+  the main admin and sees an overview strip (users, lists, items).
+  Nobody else can claim it; it is checked on the server on every session.
+
+The look follows the *Editorial Clarity* design philosophy: Newsreader
+serif for greetings and titles, Inter for data, quiet white/lavender
+surfaces, deep indigo for actions, and the signature cobalt frame with
+its sky-blue offset shadow.
+
+## Stack and hosting
+
+- **Next.js** (App Router) — one codebase for the page and the API routes.
+- **MongoDB** — a small self-hosted "micro" MongoDB (auth enabled,
+  memory-capped) on a VPS, reachable over the internet so the app can
+  use it from anywhere. Users, lists and items are plain collections;
+  passwords are bcrypt-hashed, never stored in plain text.
+- **Vercel** — hosting, linked to this repository, so every push to
+  `main` deploys. Custom domain: `openlist.pgwiz.cloud` (DNS on
+  Cloudflare).
+- Secrets (`MONGODB_URI`, `AUTH_SECRET`) live in Vercel environment
+  variables, never in this repo.
+
+## Run it locally
+
+You need Node 20+ and a MongoDB you can reach (local `mongod`, Atlas, or
+any hosted instance).
+
+```bash
+git clone https://github.com/pgwiz/openlist.git
+cd openlist
+npm install
+cp .env.example .env.local   # then edit the values
+npm run dev                  # http://localhost:3000
+```
+
+`.env.local` needs:
+
+| Variable | What it is |
+| --- | --- |
+| `MONGODB_URI` | Connection string, e.g. `mongodb://127.0.0.1:27017/openlist` |
+| `MONGODB_DB` | Database name (default `openlist`) |
+| `AUTH_SECRET` | Long random string used to sign session cookies |
+| `MAIN_ADMIN_EMAIL` | Email that claims main admin on sign-in |
+
+Handy scripts:
+
+```bash
+npm test                                   # unit tests
+BASE_URL=http://localhost:3000 npm run seed:test-account
+BASE_URL=http://localhost:3000 npm run test:100-users
+```
+
+The 100-user script creates 100 accounts against a running instance,
+gives each a list with items, verifies open counts, and proves one user
+cannot read or rename another user's list.
+
+## Known issues
+
+- No password reset by email yet (stretch goal, not built). If you forget
+  your password, an admin has to reset it in the database.
+- The database is a single small MongoDB node — fine for this scale, but
+  it is not replicated. Backups are the operator's job.
+- Load-test accounts from `test:100-users` are left in the database
+  (clearly named `loadtest-…@openlist.test`) unless cleaned up manually.

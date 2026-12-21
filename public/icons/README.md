@@ -4,4 +4,4 @@ Hand-drawn SVG icon set for Openlist, in the Editorial Clarity palette (indigo `
 
 Use from the app as `/icons/<name>.svg`, for example `/icons/list-check.svg`. Keep new icons on the 32×32 grid, with rounded joins and no emoji or stock glyphs.
 
-Icons: arrow-right, arrow-white, calendar-due, check, check-dark, chevron-down, close, edit-pencil, filter, list-check, logo, logout, menu, plus, private-eye, progress, search, shield-lock, spark, sync-devices, trash, warning.
+Icons: arrow-right, arrow-white, calendar-due, check, check-dark, chevron-down, chevron-left, chevron-right, close, edit-pencil, filter, list-check, logo, logout, menu, plus, private-eye, profile, progress, search, shield-lock, spark, sync-devices, trash, warning.

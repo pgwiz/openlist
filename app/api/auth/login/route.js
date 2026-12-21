@@ -17,6 +17,6 @@ export async function POST(req) {
     await db.collection("users").updateOne({ _id: user._id }, { $set: { role } });
     user.role = role;
   }
-  await createSession(user);
+  await createSession(user, req);
   return Response.json({ user: publicUser(user) });
 }

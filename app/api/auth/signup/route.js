@@ -33,6 +33,6 @@ export async function POST(req) {
   const mainAdmin = await db.collection("users").findOne({ email: MAIN_ADMIN_EMAIL });
   if (mainAdmin && String(mainAdmin._id) !== String(insertedId))
     await notify(db, mainAdmin._id, { type: "signup", icon: "users", title: "New user joined", body: cleanEmail });
-  await createSession(user);
+  await createSession(user, req);
   return Response.json({ user: publicUser(user) }, { status: 201 });
 }

@@ -32,6 +32,10 @@ Everything in the brief, plus a few stretch goals that earned their place:
   All / Open / Done filter, search, clear completed, completion meter,
   keyboard-friendly controls with screen-reader labels, responsive layout
   (the sidebar becomes a drawer on phones).
+- **Profile tab** — change your display name and password, and see every
+  device signed in as you. Sessions are server-side records, so you can
+  sign out one device or all other devices; changing your password signs
+  out everywhere else automatically.
 - **Notifications tab** — due/overdue items, account changes and
   announcements live in their own tab with an unread badge, filters,
   mark-read and clear-read. Nothing notification-shaped sits on top of

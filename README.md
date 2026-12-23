@@ -66,9 +66,13 @@ repo. Custom UI icons live in `public/icons/`.
 
 - **Next.js** (App Router) — one codebase for the page and the API routes.
 - **MongoDB** — a small self-hosted "micro" MongoDB (auth enabled,
-  memory-capped) on a VPS, reachable over the internet so the app can
-  use it from anywhere. Users, lists and items are plain collections;
+  memory-capped) on a VPS. Its port is firewalled; only the data server
+  next to it can reach it. Users, lists and items are plain collections;
   passwords are bcrypt-hashed, never stored in plain text.
+- **Data server** — on Vercel, `/api/*` is proxied (see `next.config.mjs`,
+  `API_ORIGIN`) to the same Next.js code running on the VPS beside
+  MongoDB, over HTTPS. Pages are served by Vercel. The VPS must stay up
+  for the app to work, so it is monitored through `/api/health`.
 - **SQLite fallback** — if `MONGODB_URI` is not set, the app uses a local
   SQLite file instead (`data/openlist.sqlite`, or `SQLITE_PATH`), through
   the same collection API, and seeds a demo user (below). Handy for a
@@ -120,8 +124,8 @@ npm run dev
 | `MONGODB_URI` | Connection string, e.g. `mongodb://127.0.0.1:27017/openlist`. Leave unset for the SQLite fallback |
 | `MONGODB_DB` | Database name (default `openlist`) |
 | `SQLITE_PATH` | SQLite file path (default `data/openlist.sqlite`) |
-| `AUTH_SECRET` | Long random string used to sign session cookies |
-| `MAIN_ADMIN_EMAIL` | Email that claims main admin on sign-in |
+| `AUTH_SECRET` | Long random string used to sign session cookies. **Required in production** |
+| `MAIN_ADMIN_EMAIL` | Email that claims main admin on sign-in. No default; unset means no main admin |
 
 Handy scripts:
 
@@ -139,6 +143,9 @@ cannot read or rename another user's list.
 
 - No password reset by email yet (stretch goal, not built). If you forget
   your password, an admin has to reset it in the database.
+- No rate limiting on login or sign-up yet.
+- Sign-up does not verify email ownership; the main-admin email must be
+  registered by its owner before the app is made public.
 - The database is a single small MongoDB node — fine for this scale, but
   it is not replicated. Backups are the operator's job.
 - Load-test accounts from `test:100-users` are left in the database
